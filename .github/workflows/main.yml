@@ -1,0 +1,19 @@
+name: Build TermWrap
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build Zydis
+        run: msbuild zydis\msvc\zydis\Zydis.vcxproj "/p:Configuration=Release MD" /p:Platform=x64
+      - name: Build TermWrap and UmWrap
+        run: msbuild TermWrap.sln "/t:TermWrap;UmWrap" /p:Configuration=Release /p:Platform=x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: termwrap-x64
+          path: "**/Release/*.dll"
